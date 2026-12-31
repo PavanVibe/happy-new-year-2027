@@ -180,7 +180,7 @@ section{width:100%;max-width:1000px;margin:0 auto 90px}
 
 .final{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .choices{display:flex;gap:18px;margin-top:26px;align-items:center;justify-content:center;flex-wrap:wrap}
-#yes{transition:transform .3s}
+#yes{transition:transform .3s;position:relative;z-index:25}
 #no{background:#fff;color:var(--deep);box-shadow:none;margin-top:0;transition:left .25s,top .25s}
 #yes{margin-top:0}
 
@@ -1180,13 +1180,39 @@ function dodge(e){
   no.style.left = (10 + Math.random()*(innerWidth - r.width - 20)) + 'px';
   no.style.top  = (10 + Math.random()*(innerHeight - r.height - 20)) + 'px';
   no.style.zIndex = 30;
-  $('#yes').style.transform = `scale(${Math.min(1 + dodges*0.15, 2.6)})`;
+  yesScale = Math.min(1 + dodges*0.15, 2.6); setYes();
 }
 $('#no').addEventListener('mouseenter', dodge);
 $('#no').addEventListener('touchstart', dodge, {passive:false});
 $('#no').addEventListener('click', dodge);
 
-$('#yes').onclick = () => {
+/* ---------- the "Yes" button plays hard to get too (a few times) ---------- */
+const YES_TEXTS = ["Catch me first 😜", "Not so fast 😏", "Almost… 🙈", "Okay okay, last time 🏃‍♀️"];
+const YES_FREE = "Okay, YES 💖";
+let yesDodges = 0, yesScale = 1, yesTx = 0, yesTy = 0, yesBase = null;
+function setYes(){ $('#yes').style.transform = `translate(${yesTx}px, ${yesTy}px) scale(${yesScale})`; }
+function dodgeYes(e){
+  if(yesDodges >= YES_TEXTS.length) return false;
+  if(e) e.preventDefault();
+  audioInit(); sfx.boing();
+  const y = $('#yes');
+  if(!yesBase){ const r = y.getBoundingClientRect(); yesBase = {cx: r.left + r.width/2 + scrollX, cy: r.top + r.height/2 + scrollY}; }
+  y.textContent = YES_TEXTS[yesDodges]; yesDodges++;
+  const r = y.getBoundingClientRect(), hw = r.width/2 + 10, hh = r.height/2 + 10;
+  const cx = hw + Math.random() * Math.max(0, innerWidth - 2*hw);
+  const cy = hh + 40 + Math.random() * Math.max(0, innerHeight - 2*hh - 80);
+  yesTx = cx - (yesBase.cx - scrollX); yesTy = cy - (yesBase.cy - scrollY);
+  setYes();
+  if(yesDodges >= YES_TEXTS.length){
+    setTimeout(() => { yesTx = 0; yesTy = 0; setYes(); y.textContent = YES_FREE; burst(innerWidth/2, innerHeight/2, 60, 5, 'spark', 'heart', HEART_PAL); }, 1300);
+  }
+  return true;
+}
+$('#yes').addEventListener('mouseenter', dodgeYes);
+$('#yes').addEventListener('touchstart', dodgeYes, {passive:false});
+
+$('#yes').onclick = e => {
+  if(dodgeYes(e)) return;
   $('#no').style.display = 'none';
   $('#yesOverlay').classList.add('show');
   flashScreen(); finale(10000); cannons(110); sfx.chime(); sfx.boom(1.4, 0);
