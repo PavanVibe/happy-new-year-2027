@@ -699,7 +699,20 @@ function startSongA(){
     songB.play().then(() => { if(!onPhotos){ songB.pause(); } songB.muted = false; }).catch(() => { songB.muted = false; bUnlocked = false; });
   }
 }
-['touchend','click'].forEach(ev => document.addEventListener(ev, startSongA, {passive:true}));
+let unlocked = false;
+function unlockSongs(){
+  if(!songA || unlocked) return; unlocked = true;
+  [songA, songB].forEach(el => {
+    el.muted = true;
+    el.play().then(() => {
+      const keep = (el === songA && aStarted) || (el === songB && onPhotos);
+      if(!keep){ el.pause(); try { el.currentTime = 0; } catch(e){} }
+      el.muted = false;
+    }).catch(() => { el.muted = false; unlocked = false; });
+  });
+  bUnlocked = true;
+}
+['touchend','click'].forEach(ev => document.addEventListener(ev, unlockSongs, {passive:true}));
 function switchToPhotos(){
   if(!songB || onPhotos) return;
   onPhotos = true; photosT = performance.now();
@@ -854,6 +867,7 @@ function finishQuiz(){
     : wrongCount <= 3
       ? `You got ${wrongCount} wrong. I'll let it slide… this time. 😒`
       : `${wrongCount} wrong answers?! We'll discuss this later. 😤 But fine, you can have it.`;
+  startSongA();   // the song (from 0:30) starts once the quiz is done
   const pc = $('#penalty');
   if(myTasks.length){
     pc.innerHTML = `<h3>📝 Your penalty card</h3><p class="note">1 task for every wrong answer. To be completed in ${CONFIG.newYear}. No excuses.</p><ol></ol><div class="stamp">Signed & approved ✔️ ${CONFIG.yourName} 💖</div>`;
