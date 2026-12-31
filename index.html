@@ -1427,12 +1427,11 @@ function buildScenes(){
       const cap = el('div', 'fcap'); cap.style.animationDuration = CARD + 's';
       cap.append(el('div', 'd', m.date.toUpperCase()), el('div', 't', CINE(m.title)), el('div', 'c', CINE(m.caption)));
       card.appendChild(cap);
-      const fl = el('div', 'fflare'); fl.style.animationDuration = CARD + 's';
-      stage3d.append(fl, card);
+      stage3d.append(card);
       warpTo(1.6); warpBoost(2.4);
       innerTimers.push(setTimeout(() => { warpTo(.32); sfx.whoosh(); }, CARD * .30 * 1000));
       innerTimers.push(setTimeout(() => { warpTo(1.6); warpBoost(2.8); }, CARD * .74 * 1000));
-      innerTimers.push(setTimeout(() => { card.remove(); fl.remove(); }, CARD * 1000 + 100));
+      innerTimers.push(setTimeout(() => card.remove(), CARD * 1000 + 100));
     }, (DOOR + idx * GAP) * 1000)));
   }});
   // ----- countdown and finale
