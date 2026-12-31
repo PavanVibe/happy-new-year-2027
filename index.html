@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A gift for you 🎁</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@200;300;400&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@200;300;400;500;600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#ff4f8b;--deep:#c2185b;--gold:#ffd166;--bg1:#14081f;--bg2:#3d1450;--card:#fff7fb;--ink:#3a1d33}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -368,10 +368,18 @@ h2{font-family:'Caveat',cursive;font-size:clamp(2.2rem,7vw,3.2rem);margin-bottom
 #sky{display:none}
 .universe{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
 .gal{background:transparent!important}
-#stage{perspective:1000px;perspective-origin:50% 46%;transform-style:preserve-3d}
+#stage{perspective:1000px;perspective-origin:50% 46%}
 @keyframes cineIO{0%{opacity:0;transform:translateZ(-2600px);filter:blur(3px)}12%{opacity:1;filter:blur(0)}22%{transform:translateZ(-330px)}76%{opacity:1;transform:translateZ(60px);filter:blur(0)}100%{opacity:0;transform:translateZ(850px);filter:blur(8px)}}
 @keyframes cineTtl{0%{opacity:0;letter-spacing:.6em;transform:translateZ(-3000px);filter:blur(4px)}14%{opacity:1;filter:blur(0)}26%{transform:translateZ(-380px)}80%{opacity:1;letter-spacing:.32em;transform:translateZ(40px)}100%{opacity:0;letter-spacing:.3em;transform:translateZ(900px);filter:blur(8px)}}
 .cine,.pulse{will-change:transform,opacity,filter}
+
+/* title: clearly readable */
+.cine.ttl{font-weight:600;font-size:clamp(1.55rem,6.6vw,3.6rem);color:#fff;letter-spacing:.2em;text-indent:.2em;
+  text-shadow:0 0 2px #fff,0 0 12px rgba(255,255,255,.8),0 0 34px rgba(170,200,255,.6),0 2px 6px rgba(0,0,0,.8)}
+.cine.ttl .hrt{color:#ffb36b;text-shadow:0 0 10px rgba(255,170,90,1),0 0 30px rgba(255,140,60,.7)}
+@keyframes cineTtl{0%{opacity:0;letter-spacing:.34em;transform:translateZ(-1400px);filter:blur(6px)}16%{opacity:1;filter:blur(0)}24%{transform:translateZ(-160px)}84%{opacity:1;letter-spacing:.2em;transform:translateZ(30px);filter:blur(0)}100%{opacity:0;letter-spacing:.18em;transform:translateZ(650px);filter:blur(8px)}}
+.tbloom{position:absolute;left:50%;top:50%;width:min(110vw,900px);height:min(60vw,420px);margin:calc(min(60vw,420px)/-2) 0 0 calc(min(110vw,900px)/-2);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.65) 0,rgba(0,0,0,.35) 35%,transparent 70%);z-index:1;pointer-events:none;animation:fadeInOut linear both}
+@keyframes fadeInOut{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0}}
 
 /* ---------- inside ---------- */
 #inside{justify-content:flex-start;padding-top:70px;padding-bottom:90px}
@@ -602,7 +610,7 @@ const CONFIG = {
 
   // The "movie trailer" that plays after the box opens. {her} = her name.
   trailer: [
-    { text: "SRIJA ♥ RAHUL", style: "title", dur: 5400 },
+    { text: "SRIJA ♥ RAHUL", style: "title", dur: 6200 },
     { text: "2026 wasn't always easy.", style: "cine", dur: 3200 },
     { text: "TWELVE MONTHS", sub: "Every high. Every low. It always found its way back to us.", style: "graph", dur: 6400 },
     { text: "Some days we laughed till it hurt.", style: "cine", dur: 3200 },
@@ -1384,7 +1392,7 @@ function buildScenes(){
     if(s.style === 'title'){
       const parts = her(s.text).split('♥');
       d.append(el('span', '', parts[0].trim()), el('i', 'hrt', '♥'), el('span', '', (parts[1] || '').trim()));
-      const fl = el('div', 'anam2 under'); fl.style.animationDuration = s.dur + 'ms'; st.appendChild(fl);
+      const fl = el('div', 'tbloom'); fl.style.animationDuration = s.dur + 'ms'; st.appendChild(fl);
       sfx.boom(.7, 0);
     } else d.textContent = CINE(her(s.text));
     st.appendChild(d);
