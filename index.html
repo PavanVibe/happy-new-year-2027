@@ -145,6 +145,53 @@ h2{font-family:'Caveat',cursive;font-size:clamp(2.2rem,7vw,3.2rem);margin-bottom
 .hny{position:relative;z-index:2}
 .showheart{position:absolute;bottom:-40px;z-index:2;pointer-events:none;animation:floatUp linear forwards;opacity:.7}
 
+/* ---------- cinematic 3D gallery ---------- */
+.gal{position:absolute;inset:0;overflow:hidden;perspective:1100px;perspective-origin:50% 45%}
+.gal .warp{position:absolute;inset:0;width:100%;height:100%}
+.cloud{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.ghost{position:absolute;width:110px;border:4px solid #fff;border-radius:3px;opacity:0;box-shadow:0 0 25px rgba(255,79,139,.5);transform:translateZ(var(--z)) rotate(var(--r));animation:ghostIn 1.2s ease forwards,ghostFloat 6s ease-in-out infinite}
+@keyframes ghostIn{to{opacity:.38}}
+@keyframes ghostFloat{0%,100%{transform:translateZ(var(--z)) rotate(var(--r)) translateY(0)}50%{transform:translateZ(var(--z)) rotate(calc(var(--r) * -1)) translateY(-30px)}}
+.stage3d{position:absolute;inset:0;transform-style:preserve-3d}
+.pcard{position:absolute;left:50%;top:44%;transform-style:preserve-3d;animation-timing-function:cubic-bezier(.2,.8,.25,1);animation-fill-mode:both;will-change:transform,opacity}
+.pin{background:#fff;padding:10px 10px 14px;border-radius:6px;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 60px rgba(255,79,139,.35);animation:sway 3.2s ease-in-out infinite;transform-style:preserve-3d}
+.pin img{display:block;width:100%;object-fit:cover;border-radius:2px;background:#222}
+@keyframes sway{0%,100%{transform:rotateY(-6deg) rotateX(3deg)}50%{transform:rotateY(6deg) rotateX(-3deg)}}
+.pcap{color:#333;text-align:left;padding:8px 4px 0}
+.pcap .d{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:#c2185b;font-weight:700}
+.pcap .t{font-family:'Caveat',cursive;font-size:1.9rem;line-height:1.05;color:#2a1424}
+.pcap .c{font-size:.86rem;color:#555;margin-top:2px}
+.flare{position:absolute;left:50%;top:44%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,220,240,.55) 0,rgba(255,79,139,.18) 18%,transparent 45%);animation:flareA both;pointer-events:none}
+@keyframes flareA{0%{opacity:0;transform:scale(.2)}18%{opacity:1;transform:scale(1)}30%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:scale(1.4)}}
+/* entry -> hold -> exit choreographies */
+.pcard.deep{animation-name:aDeep}
+@keyframes aDeep{0%{opacity:0;transform:translate(-50%,-50%) translateZ(-2400px) rotateZ(-30deg)}8%{opacity:1}24%{transform:translate(-50%,-50%) translateZ(0) rotateZ(-3deg)}78%{opacity:1;transform:translate(-50%,-50%) translateZ(70px) rotateZ(2deg)}100%{opacity:0;transform:translate(-50%,-50%) translateZ(1300px) rotateZ(18deg)}}
+.pcard.spinL{animation-name:aSpinL}
+@keyframes aSpinL{0%{opacity:0;transform:translate(-190%,-50%) translateZ(-900px) rotateY(-220deg)}8%{opacity:1}24%{transform:translate(-50%,-50%) translateZ(0) rotateY(0) rotateZ(4deg)}78%{opacity:1;transform:translate(-50%,-50%) translateZ(50px) rotateZ(-2deg)}100%{opacity:0;transform:translate(110%,-70%) translateZ(-400px) rotateY(140deg) rotateZ(25deg)}}
+.pcard.fall{animation-name:aFall}
+@keyframes aFall{0%{opacity:0;transform:translate(-50%,-280%) rotateX(85deg) rotateZ(35deg)}8%{opacity:1}24%{transform:translate(-50%,-50%) rotateX(0) rotateZ(-5deg)}78%{opacity:1;transform:translate(-50%,-50%) translateZ(60px) rotateZ(1deg)}100%{opacity:0;transform:translate(-50%,190%) rotateX(-75deg) rotateZ(-35deg)}}
+.pcard.swingR{animation-name:aSwingR}
+@keyframes aSwingR{0%{opacity:0;transform:translate(70%,-50%) translateZ(-1300px) rotateY(95deg)}8%{opacity:1}24%{transform:translate(-50%,-50%) translateZ(0) rotateY(0) rotateZ(3deg)}78%{opacity:1;transform:translate(-50%,-50%) translateZ(50px) rotateZ(-1deg)}100%{opacity:0;transform:translate(-50%,-50%) translateZ(-2800px) rotateX(360deg) rotateZ(120deg)}}
+.pcard.flip{animation-name:aFlip}
+@keyframes aFlip{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotateY(560deg)}8%{opacity:1}24%{transform:translate(-50%,-50%) scale(1) rotateY(0) rotateZ(-2deg)}78%{opacity:1;transform:translate(-50%,-50%) translateZ(60px) rotateZ(2deg)}100%{opacity:0;transform:translate(-50%,-50%) translateZ(1000px) rotateY(-100deg)}}
+/* the door */
+.door{position:absolute;inset:0;perspective:900px;z-index:5;transition:transform 1.3s cubic-bezier(.6,0,.3,1),opacity 1.3s}
+.door .dpanel{position:absolute;top:0;width:50%;height:100%;background:linear-gradient(135deg,#5a0f2e,#2b0716 60%,#4a0c26);box-shadow:inset 0 0 0 10px #b8860b,inset 0 0 0 14px #ffd166,inset 0 0 0 40px rgba(0,0,0,.25),inset 0 0 0 44px rgba(255,209,102,.6);transition:transform 1.3s cubic-bezier(.6,0,.3,1)}
+.door .dl{left:0;transform-origin:left center}
+.door .dr{right:0;transform-origin:right center}
+.door .knob{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#d4a017 60%,#7a5a00);box-shadow:0 0 14px rgba(255,209,102,.9)}
+.door .dl .knob{right:26px}.door .dr .knob{left:26px}
+.door .dlight{position:absolute;left:50%;top:0;width:6px;height:100%;margin-left:-3px;background:#fff;box-shadow:0 0 40px 18px rgba(255,230,200,.9),0 0 120px 60px rgba(255,79,139,.6);animation:seam 1s ease-in-out infinite alternate}
+@keyframes seam{from{opacity:.6}to{opacity:1}}
+.door .dsign{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;z-index:2;transition:opacity .4s}
+.door .dsign b{display:block;font-family:'Caveat',cursive;font-size:clamp(3rem,13vw,5rem);color:#ffd166;text-shadow:0 0 20px rgba(255,209,102,.9);white-space:nowrap}
+.door .dsign small{color:#ffe9b3;letter-spacing:3px;text-transform:uppercase;font-size:.75rem}
+.door.open .dl{transform:rotateY(-108deg)}
+.door.open .dr{transform:rotateY(108deg)}
+.door.open .dsign{opacity:0}
+.door.open .dlight{width:100%;left:0;margin:0;opacity:0;transition:all 1s}
+.door.open{transform:scale(1.9);opacity:0;transition-delay:.35s}
+
 /* ---------- inside ---------- */
 #inside{justify-content:flex-start;padding-top:70px;padding-bottom:90px}
 section{width:100%;max-width:1000px;margin:0 auto 90px}
@@ -963,6 +1010,35 @@ function words(text, palIdx, cls){
 const her = s => s.replace(/\{her\}/g, CONFIG.herName);
 let scenes = [], si = 0, sceneTimer = null, innerTimers = [];
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+const PHOTO_RATIO = {};
+CONFIG.memories.forEach(m => { if(!m.photo) return; const im = new Image(); im.onload = () => { PHOTO_RATIO[m.photo] = im.naturalWidth / im.naturalHeight; }; im.src = m.photo; });
+let warpSpeed = .25, warpTarget = .25;
+function warpBoost(v){ warpSpeed = Math.max(warpSpeed, v); }
+function startWarp(cv){
+  const c = cv.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2);
+  const fit = () => { cv.width = innerWidth * d; cv.height = innerHeight * d; c.setTransform(d,0,0,d,0,0); };
+  fit();
+  const S = Array.from({length: 280}, () => ({x: Math.random()*2-1, y: Math.random()*2-1, z: Math.random()}));
+  const cols = ['#ffffff', '#ffd1e3', '#c7b8ff', '#a0e9ff', '#ffd166'];
+  S.forEach(s => s.c = cols[Math.random()*cols.length|0]);
+  let last = performance.now();
+  (function frame(now){
+    if(!cv.isConnected) return;
+    const dt = Math.min((now - last) / 1000, .05); last = now;
+    warpSpeed += (warpTarget - warpSpeed) * Math.min(1, dt * 1.6);
+    const cx = innerWidth/2, cy = innerHeight/2, k = Math.max(cx, cy);
+    c.fillStyle = 'rgba(8,2,20,.35)'; c.fillRect(0, 0, innerWidth, innerHeight);
+    for(const s of S){
+      const pz = s.z; s.z -= warpSpeed * dt;
+      if(s.z <= .02){ s.x = Math.random()*2-1; s.y = Math.random()*2-1; s.z = 1; continue; }
+      const x1 = cx + s.x / pz * k * .6, y1 = cy + s.y / pz * k * .6, x2 = cx + s.x / s.z * k * .6, y2 = cy + s.y / s.z * k * .6;
+      c.strokeStyle = s.c; c.globalAlpha = Math.min(1, (1 - s.z) * 1.4); c.lineWidth = Math.max(.6, (1 - s.z) * 2.6);
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    }
+    c.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  })(last);
+}
 function buildScenes(){
   scenes = [];
   CONFIG.trailer.forEach(s => scenes.push({ dur: s.dur, render: st => {
@@ -1001,23 +1077,52 @@ function buildScenes(){
     }
   }}));
   const ms = CONFIG.memories.filter(m => m.photo);
-  const dur = CONFIG.storySeconds * 1000;
-  ms.forEach((m, idx) => scenes.push({ dur, render: st => {
-    if(idx === 0) switchToPhotos();
-    const s = el('div', 'story');
-    const bg = new Image(); bg.src = m.photo; bg.className = 'blurbg'; s.appendChild(bg);
-    const img = new Image(); img.src = m.photo; img.className = 'fg';
-    img.style.animationDuration = (dur + 600) + 'ms';
-    img.style.setProperty('--kx', (idx % 2 ? '-3%' : '3%')); img.style.setProperty('--ky', (idx % 3 === 0 ? '-2%' : '2%'));
-    s.appendChild(img);
-    const bars = el('div', 'bars');
-    ms.forEach((_, k) => { const b = el('span', k < idx ? 'done' : k === idx ? 'now' : ''); const i = el('i'); if(k === idx) i.style.animationDuration = dur + 'ms'; b.appendChild(i); bars.appendChild(b); });
-    s.appendChild(bars);
-    const cap = el('div', 'cap');
-    cap.appendChild(el('div', 'd', m.date)); cap.appendChild(el('div', 't', m.title)); cap.appendChild(el('div', 'c', m.caption));
-    s.appendChild(cap);
-    st.appendChild(s);
-  }}));
+  const GAP = CONFIG.storySeconds, DOOR = 1.7, CARD = GAP + 0.7;
+  const STYLES = ['deep', 'spinL', 'fall', 'swingR', 'flip'];
+  scenes.push({ dur: (DOOR + ms.length * GAP + 0.9) * 1000, render: st => {
+    switchToPhotos();
+    const g = el('div', 'gal'); st.appendChild(g);
+    const warp = el('canvas', 'warp'); g.appendChild(warp); startWarp(warp);
+    const cloud = el('div', 'cloud'); g.appendChild(cloud);
+    const stage3d = el('div', 'stage3d'); g.appendChild(stage3d);
+    // --- the door
+    const door = el('div', 'door');
+    door.innerHTML = `<div class="dlight"></div><div class="dpanel dl"><i class="knob"></i></div><div class="dpanel dr"><i class="knob"></i></div><div class="dsign"><b>Our 2026</b><small>memories inside ✨</small></div>`;
+    g.appendChild(door);
+    sfx.whoosh();
+    innerTimers.push(setTimeout(() => { door.classList.add('open'); sfx.chime(); warpBoost(2.5); }, 350));
+    innerTimers.push(setTimeout(() => { flashScreen(); burst(innerWidth/2, innerHeight/2, 120, 8, 'spark', 'heart', HEART_PAL); }, 900));
+    innerTimers.push(setTimeout(() => door.remove(), DOOR * 1000 + 300));
+    // --- the flying photos
+    ms.forEach((m, idx) => innerTimers.push(setTimeout(() => {
+      const card = el('div', 'pcard ' + STYLES[idx % STYLES.length]);
+      card.style.animationDuration = CARD + 's';
+      const inner = el('div', 'pin');
+      const img = new Image(); img.src = m.photo; img.alt = m.title;
+      const ratio = PHOTO_RATIO[m.photo] || ((img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 4/3);
+      const w = Math.min(innerWidth * 0.84, 460, innerHeight * 0.5 * ratio);
+      card.style.width = w + 'px'; img.style.aspectRatio = ratio;
+      inner.appendChild(img);
+      const cap = el('div', 'pcap');
+      cap.appendChild(el('div', 'd', m.date)); cap.appendChild(el('div', 't', m.title)); cap.appendChild(el('div', 'c', m.caption));
+      inner.appendChild(cap);
+      card.appendChild(inner);
+      const flare = el('div', 'flare'); flare.style.animationDuration = CARD + 's';
+      stage3d.appendChild(flare); stage3d.appendChild(card);
+      warpBoost(1.8); sfx.whoosh();
+      innerTimers.push(setTimeout(() => { burst(innerWidth/2, innerHeight*.42, 45, 4.5, 'spark', idx % 2 ? 'heart' : 'ring', idx % 2 ? HEART_PAL : null); }, 800));
+      innerTimers.push(setTimeout(() => {
+        warpBoost(1.4);
+        const gh = new Image(); gh.src = m.photo; gh.className = 'ghost';
+        gh.style.left = (8 + Math.random() * 74) + '%'; gh.style.top = (6 + Math.random() * 70) + '%';
+        gh.style.setProperty('--z', (-900 - Math.random() * 1400) + 'px');
+        gh.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
+        gh.style.animationDelay = (-Math.random() * 6) + 's';
+        cloud.appendChild(gh);
+      }, (CARD - 0.6) * 1000));
+      innerTimers.push(setTimeout(() => { card.remove(); flare.remove(); }, CARD * 1000 + 100));
+    }, (DOOR + idx * GAP) * 1000)));
+  }});
   scenes.push({ dur: null, render: st => {
     [3, 2, 1].forEach((n, k) => innerTimers.push(setTimeout(() => {
       st.innerHTML = ''; st.appendChild(el('div', 'ringfx')); st.appendChild(el('div', 'cd', String(n)));
