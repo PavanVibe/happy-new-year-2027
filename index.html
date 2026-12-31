@@ -792,29 +792,46 @@ $('#musicBtn').onclick = e => {
 /* ---------- quiz ---------- */
 let qi = 0, wrongCount = 0, lastRoast = '';
 const myTasks = [], taskPool = CONFIG.tasks.slice().sort(() => Math.random() - .5);
-const READY_TEXTS = ["Catch me first 😜", "Too slow! 😂", "Almost… 🙈", "Okay okay, last time 🏃"];
+const IS_TOUCH = window.matchMedia('(hover: none)').matches || 'ontouchstart' in window;
+const READY_TEXTS = IS_TOUCH
+  ? ["Catch me first 😜", "Too slow! 😂", "Nope 🙅‍♀️", "Almost… 🙈", "Sooo close! 🤏", "Okay okay, last time 🏃"]
+  : ["Catch me first 😜", "Too slow! 😂", "Almost… 🙈", "Okay okay, last time 🏃"];
 const READY_FREE = "Fine, I'm ready 🙄";
-let readyDodges = 0, readyBase = null;
+let readyDodges = 0, readyBase = null, readyWander = null;
+function readyFree(){ return readyDodges >= READY_TEXTS.length; }
+function moveReady(fast){
+  const b = $('#startBtn');
+  if(!readyBase){ b.style.transition = 'none'; b.style.transform = 'none'; readyBase = b.getBoundingClientRect(); }
+  const r = readyBase, w = b.offsetWidth, h = b.offsetHeight;
+  const tx = 10 + Math.random() * Math.max(0, innerWidth - w - 20);
+  const ty = 70 + Math.random() * Math.max(0, innerHeight - h - 140);
+  b.style.transition = `transform ${fast ? .22 : .6}s ease`;
+  b.style.transform = `translate(${tx - r.left}px, ${ty - r.top}px)`;
+}
 function dodgeReady(e){
   const b = $('#startBtn');
-  if(readyDodges >= READY_TEXTS.length) return false;
+  if(readyFree()) return false;
   if(e) e.preventDefault();
   audioInit(); sfx.boing();
-  if(!readyBase){ b.style.transition = 'none'; b.style.transform = 'none'; readyBase = b.getBoundingClientRect(); }
-  const r = readyBase;
-  const tx = 10 + Math.random() * Math.max(0, innerWidth - r.width - 20);
-  const ty = 60 + Math.random() * Math.max(0, innerHeight - r.height - 120);
   b.textContent = READY_TEXTS[readyDodges];
   readyDodges++;
-  b.style.transition = 'transform .3s';
-  b.style.transform = `translate(${tx - r.left}px, ${ty - r.top}px)`;
-  if(readyDodges >= READY_TEXTS.length){
-    setTimeout(() => { b.style.transform = 'none'; b.textContent = READY_FREE; }, 1400);
+  moveReady(true);
+  // on phones it keeps drifting around on its own until it gives up
+  if(IS_TOUCH && !readyWander) readyWander = setInterval(() => { if(readyFree() || !$('#s-intro').classList.contains('active')){ clearInterval(readyWander); return; } moveReady(false); }, 1000);
+  if(readyFree()){
+    clearInterval(readyWander);
+    setTimeout(() => { b.style.transition = 'transform .5s ease'; b.style.transform = 'none'; b.textContent = READY_FREE; }, 1400);
   }
   return true;
 }
 $('#startBtn').addEventListener('mouseenter', dodgeReady);
 $('#startBtn').addEventListener('touchstart', dodgeReady, {passive:false});
+// near-miss: a tap close to the button also makes it run
+$('#s-intro').addEventListener('touchstart', e => {
+  if(readyFree() || e.target.closest('#startBtn')) return;
+  const tch = e.touches[0], r = $('#startBtn').getBoundingClientRect(), pad = 70;
+  if(tch.clientX > r.left - pad && tch.clientX < r.right + pad && tch.clientY > r.top - pad && tch.clientY < r.bottom + pad) dodgeReady(e);
+}, {passive:false});
 $('#startBtn').onclick = e => { if(dodgeReady(e)) return; show('#s-quiz'); renderQ(); };
 $('#gift1').onclick = () => { if(!dodgeReady()) $('#startBtn').click(); };
 
