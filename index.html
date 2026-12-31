@@ -1216,18 +1216,49 @@ const U = {speed: .12, target: .12, run: false};
 function warpBoost(v){ U.speed = Math.max(U.speed, v); }
 function warpTo(v){ U.target = v; }
 const NEB_COLS = [[60,140,255],[150,70,255],[255,70,150],[40,200,215],[255,150,70],[110,90,255],[255,90,200]];
-function makeNebTex(col){
-  const s = 256, cv = document.createElement('canvas'); cv.width = cv.height = s; const x = cv.getContext('2d');
-  for(let i=0;i<48;i++){
-    const r = s*(.1 + Math.random()*.3), px = s/2 + (Math.random()-.5)*s*.48, py = s/2 + (Math.random()-.5)*s*.48;
-    const g = x.createRadialGradient(px, py, 0, px, py, r);
-    g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${.05 + Math.random()*.07})`); g.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`);
-    x.fillStyle = g; x.fillRect(0, 0, s, s);
+function makeNoise(s, base, oct){
+  const out = new Float32Array(s*s);
+  let amp = 1, tot = 0;
+  for(let o=0;o<oct;o++){
+    const n = base * (1 << o), g = new Float32Array((n+1)*(n+1));
+    for(let i=0;i<g.length;i++) g[i] = Math.random();
+    const step = n / s;
+    for(let y=0;y<s;y++){
+      const gy = y*step, y0 = gy|0, fy = gy - y0, sy = fy*fy*(3-2*fy);
+      for(let x=0;x<s;x++){
+        const gx = x*step, x0 = gx|0, fx = gx - x0, sx = fx*fx*(3-2*fx), i0 = y0*(n+1) + x0;
+        const a = g[i0] + (g[i0+1] - g[i0]) * sx, b = g[i0+n+1] + (g[i0+n+2] - g[i0+n+1]) * sx;
+        out[y*s + x] += (a + (b - a) * sy) * amp;
+      }
+    }
+    tot += amp; amp *= .55;
   }
-  for(let i=0;i<140;i++){ x.fillStyle = `rgba(255,255,255,${Math.random()*.3})`; x.fillRect(s/2 + (Math.random()-.5)*s*.6, s/2 + (Math.random()-.5)*s*.6, 1, 1); }
-  x.globalCompositeOperation = 'destination-in';
-  const m = x.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.55, 'rgba(0,0,0,.8)'); m.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = m; x.fillRect(0, 0, s, s);
+  for(let i=0;i<out.length;i++) out[i] /= tot;
+  return out;
+}
+function makeNebTex(col){
+  const s = 192, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const x = cv.getContext('2d'), img = x.createImageData(s, s), dta = img.data;
+  const n1 = makeNoise(s, 3, 6), n2 = makeNoise(s, 6, 5), n3 = makeNoise(s, 2, 3);
+  const col2 = [Math.min(255, col[0]*.6 + 120), Math.min(255, col[1]*.6 + 110), Math.min(255, col[2]*.6 + 120)];
+  for(let y=0;y<s;y++) for(let xx=0;xx<s;xx++){
+    const i = y*s + xx, dx = (xx - s/2) / (s/2), dy = (y - s/2) / (s/2);
+    const edge = 1 - Math.sqrt(dx*dx + dy*dy) - (n3[i] - .5) * .9;         // ragged outline
+    const fall = Math.max(0, Math.min(1, edge * 2.2));
+    const smoke = Math.max(0, (n1[i] - .42) * 2.6);                       // billows
+    const fil = Math.pow(Math.max(0, 1 - Math.abs(n2[i] - .5) * 5), 3);    // thin bright filaments
+    const dust = Math.max(0, (n2[i] - .58) * 3);                          // dark dust lanes
+    const rr = Math.sqrt(dx*dx + dy*dy), win = Math.max(0, Math.min(1, (.97 - rr) * 4));
+    let a = (smoke * smoke * .8 + fil * .55) * fall * win * (1 - Math.min(.85, dust));
+    a = Math.min(1, a);
+    const m = Math.min(1, fil * 1.2 + smoke * .3);
+    dta[i*4]   = col[0] + (col2[0] - col[0]) * m;
+    dta[i*4+1] = col[1] + (col2[1] - col[1]) * m;
+    dta[i*4+2] = col[2] + (col2[2] - col[2]) * m;
+    dta[i*4+3] = a * 255;
+  }
+  x.putImageData(img, 0, 0);
+  for(let k=0;k<26;k++){ x.fillStyle = `rgba(255,255,255,${.3 + Math.random()*.6})`; const px = s/2 + (Math.random()-.5)*s*.5, py = s/2 + (Math.random()-.5)*s*.5, r = Math.random()*.9 + .3; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill(); }
   return cv;
 }
 function makeDeepSky(W, H, d){
@@ -1269,7 +1300,7 @@ function startUniverse(cv){
   const fx = () => W / (2 * Math.max(W, H) * .55) * 1.08, fy = () => H / (2 * Math.max(W, H) * .55) * 1.08;
   const newStar = z => { const t = Math.random(); return {x:(Math.random()*2-1)*fx()*z, y:(Math.random()*2-1)*fy()*z, z, b:.35 + Math.random()*.65,
     c: t < .12 ? '#bcd6ff' : t < .2 ? '#ffe2bf' : t < .23 ? '#ffc8dc' : '#ffffff', s: Math.random() < .05 ? 2.3 : 1}; };
-  const newCloud = z => { const a = Math.random()*6.28, rr = .25 + Math.random()*.55; return {x: Math.cos(a)*rr*1.2, y: Math.sin(a)*rr, z, t: TEX[Math.random()*TEX.length|0], r: Math.random()*6.28, sz: .5 + Math.random()*.7}; };
+  const newCloud = z => { const a = Math.random()*6.28, rr = .3 + Math.random()*.5; return {x: Math.cos(a)*rr*1.2, y: Math.sin(a)*rr, z, t: TEX[Math.random()*TEX.length|0], r: Math.random()*6.28, sz: .35 + Math.random()*.55}; };
   const stars = Array.from({length: IS_TOUCH ? 1100 : 1700}, () => newStar(.05 + Math.random()*.95));
   const clouds = Array.from({length: IS_TOUCH ? 11 : 14}, () => newCloud(.15 + Math.random()*.85));
   let last = performance.now(), time = 0;
@@ -1282,7 +1313,7 @@ function startUniverse(cv){
     const cx = W/2 + Math.sin(time*.13)*W*.04, cy = H*.46 + Math.cos(time*.1)*H*.03, roll = Math.sin(time*.07)*.05;
     c.setTransform(d, 0, 0, d, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     const bg = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .85);
-    bg.addColorStop(0, '#120c26'); bg.addColorStop(.55, '#06040f'); bg.addColorStop(1, '#000');
+    bg.addColorStop(0, '#07060d'); bg.addColorStop(.6, '#020206'); bg.addColorStop(1, '#000');
     c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.translate(cx, cy); c.rotate(roll);
     c.globalAlpha = .95; c.drawImage(deep.cv, -deep.D/2 + Math.sin(time*.05)*12, -deep.D/2 + Math.cos(time*.04)*10, deep.D, deep.D); c.globalAlpha = 1;
@@ -1292,8 +1323,8 @@ function startUniverse(cv){
       cl.z -= sp * dt * .55;
       if(cl.z < .07){ Object.assign(cl, newCloud(1)); continue; }
       const p = k / cl.z, size = cl.sz * p;
-      const a = Math.min(1, (1 - cl.z) * 1.6) * Math.max(0, Math.min(1, (cl.z - .12) * 3.2)) * .42;
-      if(a <= 0 || size > Math.max(W, H) * 5) continue;
+      const a = Math.min(1, (1 - cl.z) * 1.8) * Math.max(0, Math.min(1, (cl.z - .1) * 4)) * .9;
+      if(a <= 0 || size > Math.max(W, H) * 2.4) continue;
       c.globalAlpha = a; c.save(); c.translate(cl.x * p, cl.y * p); c.rotate(cl.r + time * .02);
       c.drawImage(cl.t, -size/2, -size/2, size, size); c.restore();
     }
@@ -1363,7 +1394,6 @@ function buildScenes(){
   const GAP = CONFIG.storySeconds, DOOR = 3.3, CARD = GAP + 1.1;
   const LANES = [[-60,-8,150,-18],[62,-14,-150,12],[-45,30,160,-35],[50,26,-160,30],[0,-42,0,-150],[-68,16,150,38],[66,-30,-140,-26],[0,40,0,160]];
   scenes.push({ dur: (DOOR + ms.length * GAP + 1.6) * 1000, render: st => {
-    switchToPhotos();
     const g = el('div', 'gal'); st.appendChild(g);
     warpTo(.05);
     const stage3d = el('div', 'stage3d'); g.appendChild(stage3d);
@@ -1378,6 +1408,7 @@ function buildScenes(){
     innerTimers.push(setTimeout(() => flashScreen(), 2900));
     innerTimers.push(setTimeout(() => { clearInterval(motes); dw.remove(); }, DOOR * 1000 + 600));
     ms.forEach((m, idx) => innerTimers.push(setTimeout(() => {
+      if(idx === 0) switchToPhotos();
       const L = LANES[idx % LANES.length];
       const card = el('div', 'fcard'); card.style.animationDuration = CARD + 's';
       card.style.setProperty('--sx', L[0] + 'vw'); card.style.setProperty('--sy', L[1] + 'vh');
